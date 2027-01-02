@@ -21,6 +21,16 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+function extractKeyword(questionText: string): string {
+  const matches = [...questionText.matchAll(/\[green\](.*?)\[\/green\]/g)].map((m) => m[1].trim());
+  if (matches.length > 0) {
+    return matches.join(' / ');
+  }
+  const clean = stripMarkers(questionText).replace(/_+/g, '').trim();
+  const words = clean.split(/\s+/).slice(0, 3).join(' ');
+  return words ? `${words}...` : clean;
+}
+
 type Pick = { qid: number; side: 'left' | 'right' } | null;
 
 export default function MatchGameScreen({ language, variant, onVariantWin }: Props) {
@@ -32,6 +42,11 @@ export default function MatchGameScreen({ language, variant, onVariantWin }: Pro
   const [rightPick, setRightPick] = useState<Pick>(null);
   const [matched, setMatched] = useState<Record<number, boolean>>({});
   const [mistake, setMistake] = useState(false);
+
+  useEffect(() => {
+    setRound(0);
+    setStep(0);
+  }, [variant.id]);
 
   const roundQuestions: Question[] = useMemo(() => {
     const qs = variant.questions;
@@ -54,7 +69,7 @@ export default function MatchGameScreen({ language, variant, onVariantWin }: Pro
     setRightPick(null);
     setMistake(false);
     setSeed((s) => s + 1);
-  }, [round, step]);
+  }, [round, step, variant.id]);
 
   const { left, right } = useMemo(() => {
     void seed;
@@ -105,7 +120,6 @@ export default function MatchGameScreen({ language, variant, onVariantWin }: Pro
     setLeftPick(p);
     if (rightPick) tryMatch(p, rightPick);
   };
-
   const pickRight = (qid: number) => {
     if (matched[qid] || won) return;
     const p: Pick = { qid, side: 'right' };
@@ -146,7 +160,7 @@ export default function MatchGameScreen({ language, variant, onVariantWin }: Pro
   };
 
   return (
-    <div className="space-y-3 pb-28">
+    <div className="space-y-3 pb-28 overflow-x-hidden">
       <div className="rounded-2xl bg-white dark:bg-[#1E293B] shadow-sm border border-slate-100 dark:border-slate-700 p-4 flex items-center justify-between">
         <div>
           <h2 className="font-bold text-slate-900 dark:text-slate-100 text-sm">
@@ -186,12 +200,12 @@ export default function MatchGameScreen({ language, variant, onVariantWin }: Pro
               key={`l-${q.id}`}
               onClick={() => pickLeft(q.id)}
               disabled={!!matched[q.id] || won}
-              className={`w-full rounded-xl border px-3 py-2.5 text-xs font-bold text-left transition-all ${cls(
+              className={`w-full min-h-[52px] rounded-xl border px-3 py-2.5 text-xs font-bold text-left transition-all flex items-center ${cls(
                 q.id,
                 leftPick?.qid === q.id,
               )}`}
             >
-              {stripMarkers(q.question).slice(0, 42)}
+              <span>{extractKeyword(q.question)}</span>
             </button>
           ))}
         </div>
@@ -201,12 +215,12 @@ export default function MatchGameScreen({ language, variant, onVariantWin }: Pro
               key={`r-${r.qid}`}
               onClick={() => pickRight(r.qid)}
               disabled={!!matched[r.qid] || won}
-              className={`w-full rounded-xl border px-3 py-2.5 text-xs font-semibold text-left transition-all ${cls(
+              className={`w-full min-h-[52px] rounded-xl border px-3 py-2.5 text-xs font-semibold text-left transition-all flex items-center ${cls(
                 r.qid,
                 rightPick?.qid === r.qid,
               )}`}
             >
-              {stripMarkers(r.answer)}
+              <span>{stripMarkers(r.answer)}</span>
             </button>
           ))}
         </div>
