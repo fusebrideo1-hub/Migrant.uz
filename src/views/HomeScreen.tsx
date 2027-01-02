@@ -10,8 +10,42 @@ type Props = {
   onOpenSettings: () => void;
 };
 
+const HERO_TEXT: Record<LangCode, { before: string; highlight: string; after: string }> = {
+  uz: {
+    before: 'Rus tilini bilmasangiz ham ',
+    highlight: '1 kunda',
+    after: ' Patent imtihonidan o‘tasiz!',
+  },
+  ru: {
+    before: 'Даже без знания русского языка вы сдадите экзамен на патент ',
+    highlight: 'за 1 день!',
+    after: '',
+  },
+  tg: {
+    before: 'Ҳатто бе донистани забони русӣ шумо имтиҳони патентро ',
+    highlight: 'дар 1 рӯз',
+    after: ' месупоред!',
+  },
+  ky: {
+    before: 'Орус тилин билбесеңиз да патент экзаменин ',
+    highlight: '1 күндө',
+    after: ' тапшырасыз!',
+  },
+  kk: {
+    before: 'Орыс тілін білмесеңіз де патент емтиханын ',
+    highlight: '1 күнде',
+    after: ' тапсырасыз!',
+  },
+  hi: {
+    before: 'रूसी भाषा जाने बिना भी आप पेटेंट परीक्षा ',
+    highlight: '1 दिन में',
+    after: ' पास कर लेंगे!',
+  },
+};
+
 export default function HomeScreen({ profile, language, onNavigate, onOpenSettings }: Props) {
   const t = useT(language);
+  const hero = HERO_TEXT[language] ?? HERO_TEXT.uz;
 
   const cards = [
     { view: 'video' as View, label: t.videoGuide, sub: '' },
@@ -19,9 +53,8 @@ export default function HomeScreen({ profile, language, onNavigate, onOpenSettin
     { view: 'practice' as View, label: t.allQuestions, sub: t.allQuestionsSub },
     { view: 'exam' as View, label: t.exam, sub: t.examSub },
   ];
-
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 overflow-x-hidden">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <Logo size={36} />
@@ -45,11 +78,11 @@ export default function HomeScreen({ profile, language, onNavigate, onOpenSettin
 
       <div className="rounded-2xl bg-white dark:bg-[#1E293B] shadow-sm border border-slate-100 dark:border-slate-700 p-5">
         <h2 className="text-lg font-bold leading-snug text-slate-900 dark:text-slate-100">
-          Rus tilini bilmasangiz ham{' '}
+          {hero.before}
           <span className="bg-green-200 text-green-950 font-bold px-1.5 rounded">
-            1 kunda
-          </span>{' '}
-          Patent imtihonidan o‘tasiz!
+            {hero.highlight}
+          </span>
+          {hero.after}
         </h2>
       </div>
 
